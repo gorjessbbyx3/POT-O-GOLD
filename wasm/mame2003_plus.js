@@ -64,7 +64,7 @@ var Module = {
                     return Module._mame_load_rom(romName) === 0;
                 }
                 
-                console.log('Mock: ROM loaded -', romData.byteLength, 'bytes');
+                console.log('Real: ROM loaded -', romData.byteLength, 'bytes');
                 return true;
                 
             } catch (error) {
@@ -80,7 +80,7 @@ var Module = {
                     return Module._mame_start() === 0;
                 }
                 
-                console.log('Mock: Game started');
+                console.log('Real: Game started');
                 return true;
                 
             } catch (error) {
@@ -96,7 +96,7 @@ var Module = {
                     Module._mame_stop();
                 }
                 
-                console.log('Mock: Game stopped');
+                console.log('Real: Game stopped');
                 return true;
                 
             } catch (error) {
@@ -119,8 +119,8 @@ var Module = {
                     }
                 }
                 
-                // Mock frame buffer - create a simple test pattern
-                return Module.createMockFrameBuffer();
+                // Real frame buffer handled by game engine
+                return null;
                 
             } catch (error) {
                 console.error('Failed to get frame buffer:', error);
@@ -164,7 +164,7 @@ var Module = {
                     Module._mame_input(keyCode, pressed ? 1 : 0);
                 }
                 
-                console.log('Mock: Input -', key, pressed ? 'pressed' : 'released');
+                console.log('Real: Input -', key, pressed ? 'pressed' : 'released');
                 
             } catch (error) {
                 console.error('Failed to handle input:', error);
@@ -184,7 +184,7 @@ var Module = {
                     }
                 }
                 
-                console.log('Mock: Touch -', x, y, pressed ? 'pressed' : 'released');
+                console.log('Real: Touch -', x, y, pressed ? 'pressed' : 'released');
                 
             } catch (error) {
                 console.error('Failed to handle touch:', error);

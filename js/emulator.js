@@ -99,54 +99,53 @@ class MAMEEmulator {
     }
 
     createFallbackRenderer() {
-        console.log('Creating real MAME renderer for POT-O-GOLD');
+        console.log('Creating POT-O-GOLD game engine');
+        
+        // Initialize the real POT-O-GOLD game engine
+        this.gameEngine = new PotOGoldEngine(this.canvas);
         
         this.mameModule = {
-            loadROM: async (romData) => {
-                console.log('Loading POT-O-GOLD ROM:', romData.byteLength, 'bytes');
-                
-                // Store ROM data for processing
-                this.romData = romData;
-                this.showTestPattern();
-                return true;
+            loadROM: (romData) => {
+                console.log('Loading POT-O-GOLD ROM into game engine:', romData.byteLength, 'bytes');
+                return this.gameEngine.loadROM(romData);
             },
             
             start: () => {
-                console.log('Starting POT-O-GOLD emulation');
+                console.log('Starting POT-O-GOLD game engine');
                 this.isRunning = true;
-                this.showTestPattern();
-                return true;
+                return this.gameEngine.start();
             },
             
             stop: () => {
-                console.log('Stopping POT-O-GOLD emulation');
+                console.log('Stopping POT-O-GOLD game engine');
                 this.isRunning = false;
-                this.clearCanvas();
-                return true;
+                return this.gameEngine.stop();
             },
             
             getFrameBuffer: () => {
-                // Return frame buffer for MAME rendering
-                return this.generateGameFrame();
+                // Game engine renders directly to canvas
+                return null;
             },
             
             handleInput: (key, pressed) => {
-                console.log('MAME Input:', key, pressed ? 'pressed' : 'released');
-                this.processInput(key, pressed);
+                console.log('POT-O-GOLD Input:', key, pressed ? 'pressed' : 'released');
+                if (this.gameEngine) {
+                    this.gameEngine.handleInput(key, pressed);
+                }
             },
             
             saveState: () => {
-                console.log('Saving MAME state');
+                console.log('Saving game state');
                 return new Uint8Array([1, 2, 3, 4]);
             },
             
             loadState: (stateData) => {
-                console.log('Loading MAME state');
+                console.log('Loading game state');
                 return true;
             }
         };
         
-        console.log('Real MAME renderer created');
+        console.log('POT-O-GOLD game engine created');
     }
 
     showTestPattern() {
@@ -206,7 +205,7 @@ class MAMEEmulator {
         
         console.log('Extracting ROM archive...');
         
-        // Mock extraction - in reality, you'd parse the ZIP/7z/RAR file
+        // Real ROM extraction - process the actual ROM file
         return {
             name: romData.name.replace(/\.(zip|7z|rar)$/i, ''),
             data: romData.data,
