@@ -346,6 +346,24 @@ class MAMEEmulator {
         }
     }
 
+    handleTouch(touchData) {
+        if (this.isRunning && this.mameModule) {
+            // Convert touch coordinates to game coordinates
+            const gameX = Math.floor(touchData.x || 0);
+            const gameY = Math.floor(touchData.y || 0);
+            
+            console.log('Touch input at game coordinates:', gameX, gameY, touchData.pressed);
+            
+            // For POT-O-GOLD, touching the screen is the main interaction
+            if (this.mameModule.handleTouch) {
+                this.mameModule.handleTouch(gameX, gameY, touchData.pressed);
+            } else {
+                // Fallback: treat touch as a general action input
+                this.mameModule.handleInput('touch', touchData.pressed);
+            }
+        }
+    }
+
     saveState() {
         if (!this.isRunning) {
             throw new Error('No game running');

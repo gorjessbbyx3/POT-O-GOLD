@@ -103,6 +103,13 @@ class MAMEArcade {
             }
         });
         
+        // Canvas touch events
+        this.controls.on('canvasTouch', (touchData) => {
+            if (this.emulator && this.emulator.isRunning) {
+                this.emulator.handleTouch(touchData);
+            }
+        });
+        
         // Emulator events
         if (this.emulator) {
             this.emulator.on('gameStarted', (gameName) => {

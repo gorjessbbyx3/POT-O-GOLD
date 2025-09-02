@@ -81,8 +81,8 @@ body {
 
 #gameCanvas {
     width: 100%;
-    max-width: 640px;
-    height: auto;
+    max-width: 800px;
+    height: 600px;
     background: #000;
     border: 2px solid #555;
     border-radius: 5px;
@@ -91,6 +91,8 @@ body {
     image-rendering: pixelated;
     image-rendering: -moz-crisp-edges;
     image-rendering: crisp-edges;
+    cursor: pointer;
+    touch-action: none;
 }
 
 .loading-screen,

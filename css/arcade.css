@@ -107,10 +107,34 @@
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
 }
 
-.action-buttons {
+.touch-instructions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.instruction-text {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    align-items: center;
+    gap: 10px;
+    color: #00ffff;
+    font-size: 1.1rem;
+    text-align: center;
+    font-weight: bold;
+}
+
+.instruction-text i {
+    font-size: 2rem;
+    color: #ffff00;
+    text-shadow: 0 0 10px #ffff00;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.1); }
 }
 
 .arcade-button {

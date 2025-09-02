@@ -16,10 +16,9 @@ class ArcadeControls {
             'KeyA': 'left',
             'KeyD': 'right',
             
-            // Action buttons
-            'Space': 'fire',
-            'KeyZ': 'jump',
-            'KeyX': 'action',
+            // Touch/click action
+            'touch': 'touch',
+            'click': 'touch',
             
             // System controls
             'Digit1': 'start',
@@ -54,6 +53,9 @@ class ArcadeControls {
         
         // Setup button events
         this.setupButtons();
+        
+        // Setup canvas touch/click events
+        this.setupCanvasInteraction();
         
         // Setup visual feedback
         this.setupVisualFeedback();
@@ -347,6 +349,91 @@ class ArcadeControls {
         };
     }
 
+    setupCanvasInteraction() {
+        const canvas = document.getElementById('gameCanvas');
+        if (!canvas) return;
+
+        // Mouse events
+        canvas.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            this.handleCanvasTouch(e);
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            e.preventDefault();
+            this.endCanvasTouch();
+        });
+
+        // Touch events
+        if (this.touchSupported) {
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (e.touches.length > 0) {
+                    this.handleCanvasTouch(e.touches[0]);
+                }
+            });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                this.endCanvasTouch();
+            });
+
+            canvas.addEventListener('touchcancel', (e) => {
+                e.preventDefault();
+                this.endCanvasTouch();
+            });
+        }
+    }
+
+    handleCanvasTouch(pointer) {
+        // Get canvas coordinates
+        const canvas = document.getElementById('gameCanvas');
+        const rect = canvas.getBoundingClientRect();
+        
+        const x = ((pointer.clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((pointer.clientY - rect.top) / rect.height) * canvas.height;
+        
+        console.log('Canvas touch at:', x, y);
+        
+        // Emit touch event with coordinates
+        this.emit('canvasTouch', { x, y, pressed: true });
+        this.emit('keyPress', 'touch', true);
+        
+        // Visual feedback
+        this.showTouchFeedback(pointer.clientX, pointer.clientY);
+    }
+
+    endCanvasTouch() {
+        this.emit('canvasTouch', { pressed: false });
+        this.emit('keyPress', 'touch', false);
+    }
+
+    showTouchFeedback(x, y) {
+        // Create visual feedback for touch
+        const feedback = document.createElement('div');
+        feedback.style.cssText = `
+            position: fixed;
+            left: ${x - 15}px;
+            top: ${y - 15}px;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            pointer-events: none;
+            z-index: 10000;
+            animation: touchRipple 0.5s ease-out forwards;
+        `;
+        
+        document.body.appendChild(feedback);
+        
+        setTimeout(() => {
+            if (feedback.parentNode) {
+                document.body.removeChild(feedback);
+            }
+        }, 500);
+    }
+
     // Event system
     on(event, callback) {
         if (!this.eventListeners[event]) {
@@ -362,7 +449,7 @@ class ArcadeControls {
     }
 }
 
-// Add CSS for pressed button state
+// Add CSS for pressed button state and touch feedback
 const controlsStyle = document.createElement('style');
 controlsStyle.textContent = `
     .arcade-button.pressed,
@@ -375,6 +462,21 @@ controlsStyle.textContent = `
         box-shadow: 
             inset 0 0 15px rgba(0, 0, 0, 0.8),
             0 0 20px rgba(0, 255, 255, 0.6) !important;
+    }
+    
+    @keyframes touchRipple {
+        0% {
+            transform: scale(0);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(2);
+            opacity: 0;
+        }
+    }
+    
+    #gameCanvas:active {
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.8) !important;
     }
 `;
 document.head.appendChild(controlsStyle);

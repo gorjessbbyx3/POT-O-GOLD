@@ -170,6 +170,26 @@ var Module = {
                 console.error('Failed to handle input:', error);
             }
         };
+
+        // Handle touch input
+        Module.handleTouch = function(x, y, pressed) {
+            try {
+                if (typeof Module._mame_touch === 'function') {
+                    Module._mame_touch(x, y, pressed ? 1 : 0);
+                } else {
+                    // Fallback: treat as action button
+                    const keyCode = Module.mapKeyToMAME('touch');
+                    if (typeof Module._mame_input === 'function') {
+                        Module._mame_input(keyCode, pressed ? 1 : 0);
+                    }
+                }
+                
+                console.log('Mock: Touch -', x, y, pressed ? 'pressed' : 'released');
+                
+            } catch (error) {
+                console.error('Failed to handle touch:', error);
+            }
+        };
         
         // Map control keys to MAME input codes
         Module.mapKeyToMAME = function(key) {
@@ -178,9 +198,7 @@ var Module = {
                 'down': 0x02,
                 'left': 0x04,
                 'right': 0x08,
-                'fire': 0x10,
-                'jump': 0x20,
-                'action': 0x40,
+                'touch': 0x10,  // Main action for POT-O-GOLD
                 'start': 0x80,
                 'coin': 0x100,
                 'reset': 0x200,
