@@ -27,10 +27,12 @@ class PotOGoldEngine {
     }
     
     setupCanvas() {
-        this.canvas.width = 640;
-        this.canvas.height = 480;
-        this.ctx.fillStyle = '#000';
+        // Match the emulator's canvas size
+        this.canvas.width = 800;
+        this.canvas.height = 600;
+        this.ctx.fillStyle = '#000000';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        console.log('POT-O-GOLD Canvas setup:', this.canvas.width, 'x', this.canvas.height);
     }
     
     setupGameVariables() {
@@ -52,8 +54,13 @@ class PotOGoldEngine {
         this.isRunning = true;
         this.gameState = 'attract';
         
-        // Force initial render
+        // Reset canvas first
+        this.setupCanvas();
+        
+        // Force multiple initial renders
         this.render();
+        setTimeout(() => this.render(), 100);
+        setTimeout(() => this.render(), 500);
         
         // Start the game loop
         this.gameLoop();
@@ -89,11 +96,8 @@ class PotOGoldEngine {
     }
     
     render() {
-        // Debug logging
-        console.log('POT-O-GOLD Engine: Rendering frame, gameState:', this.gameState);
-        
         // Clear screen
-        this.ctx.fillStyle = '#000';
+        this.ctx.fillStyle = '#000000';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         
         switch (this.gameState) {
@@ -113,17 +117,27 @@ class PotOGoldEngine {
     }
     
     renderAttractMode() {
-        console.log('POT-O-GOLD Engine: Rendering attract mode');
-        
-        // POT-O-GOLD Title
+        // POT-O-GOLD Title - large and bright
         this.ctx.fillStyle = '#FFD700';
-        this.ctx.font = 'bold 48px Arial';
+        this.ctx.font = 'bold 72px Arial';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('POT-O-GOLD', this.canvas.width / 2, 80);
+        this.ctx.textBaseline = 'middle';
+        this.ctx.fillText('POT-O-GOLD', this.canvas.width / 2, 120);
         
         // Subtitle
         this.ctx.fillStyle = '#FFA500';
-        this.ctx.font = 'bold 24px Arial';
+        this.ctx.font = 'bold 32px Arial';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText('5-in-1 Casino Games', this.canvas.width / 2, 200);
+        
+        // Current game highlight
+        this.ctx.fillStyle = '#00FF00';
+        this.ctx.font = 'bold 40px Arial';
+        this.ctx.fillText('▶ ' + this.games[this.currentGame] + ' ◀', this.canvas.width / 2, 300);
+        
+        // Instructions
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.font = '24px Arial';
         this.ctx.fillText('5-IN-1 CASINO GAMES', this.canvas.width / 2, 120);
         
         // Current game highlight
