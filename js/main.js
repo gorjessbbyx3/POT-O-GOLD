@@ -59,7 +59,11 @@ class MAMEArcade {
             this.updateLoadingProgress(90, 'Initializing ROM Loader...');
             
             // Initialize ROM loader
-            this.romLoader = new ROMLoader(this.emulator);
+            if (typeof ROMLoader !== 'undefined') {
+                this.romLoader = new ROMLoader(this.emulator);
+            } else {
+                console.log('ROMLoader not found, using direct emulator');
+            }
             
             this.updateLoadingProgress(100, 'Ready!');
             
@@ -125,8 +129,6 @@ class MAMEArcade {
     }
 
     setupSettingsPanel() {
-        const settingsToggle = document.getElementById('settingsToggle');
-        const settingsContent = document.getElementById('settingsContent');
         const volumeSlider = document.getElementById('volumeSlider');
         const volumeValue = document.getElementById('volumeValue');
         const muteAudio = document.getElementById('muteAudio');
@@ -135,57 +137,70 @@ class MAMEArcade {
         const saveStateBtn = document.getElementById('saveStateBtn');
         const loadStateBtn = document.getElementById('loadStateBtn');
 
-        // Settings panel toggle
-        settingsToggle.addEventListener('click', () => {
-            settingsContent.classList.toggle('show');
-        });
+        // Skip setup if elements don't exist (sidebar layout)
+        if (!volumeSlider || !volumeValue || !muteAudio || !fullscreenBtn) {
+            console.log('Settings panel elements not found, skipping setup');
+            return;
+        }
 
         // Volume control
-        volumeSlider.addEventListener('input', (e) => {
-            const volume = parseInt(e.target.value);
-            volumeValue.textContent = volume + '%';
-            if (this.audio) {
-                this.audio.setVolume(volume / 100);
-            }
-        });
+        if (volumeSlider && volumeValue) {
+            volumeSlider.addEventListener('input', (e) => {
+                const volume = parseInt(e.target.value);
+                volumeValue.textContent = volume + '%';
+                if (this.audio) {
+                    this.audio.setVolume(volume / 100);
+                }
+            });
+        }
 
         // Mute toggle
-        muteAudio.addEventListener('change', (e) => {
-            if (this.audio) {
-                this.audio.setMuted(e.target.checked);
-            }
-        });
+        if (muteAudio) {
+            muteAudio.addEventListener('change', (e) => {
+                if (this.audio) {
+                    this.audio.setMuted(e.target.checked);
+                }
+            });
+        }
 
         // Fullscreen toggle
-        fullscreenBtn.addEventListener('click', () => {
-            this.toggleFullscreen();
-        });
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', () => {
+                this.toggleFullscreen();
+            });
+        }
 
         // Scanlines toggle
-        scanlines.addEventListener('change', (e) => {
-            const canvas = this.elements.canvas;
-            if (e.target.checked) {
-                canvas.parentElement.classList.add('scanlines');
-            } else {
-                canvas.parentElement.classList.remove('scanlines');
-            }
-        });
+        if (scanlines) {
+            scanlines.addEventListener('change', (e) => {
+                const canvas = this.elements.canvas;
+                if (e.target.checked) {
+                    canvas.parentElement.classList.add('scanlines');
+                } else {
+                    canvas.parentElement.classList.remove('scanlines');
+                }
+            });
+        }
 
         // Save state
-        saveStateBtn.addEventListener('click', () => {
-            if (this.emulator && this.emulator.isRunning) {
-                this.emulator.saveState();
-                this.showNotification('State saved!');
-            }
-        });
+        if (saveStateBtn) {
+            saveStateBtn.addEventListener('click', () => {
+                if (this.emulator && this.emulator.isRunning) {
+                    this.emulator.saveState();
+                    this.showNotification('State saved!');
+                }
+            });
+        }
 
         // Load state
-        loadStateBtn.addEventListener('click', () => {
-            if (this.emulator && this.emulator.isRunning) {
-                this.emulator.loadState();
-                this.showNotification('State loaded!');
-            }
-        });
+        if (loadStateBtn) {
+            loadStateBtn.addEventListener('click', () => {
+                if (this.emulator && this.emulator.isRunning) {
+                    this.emulator.loadState();
+                    this.showNotification('State loaded!');
+                }
+            });
+        }
     }
 
 
