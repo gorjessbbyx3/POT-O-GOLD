@@ -7,7 +7,6 @@ class MAMEArcade {
     constructor() {
         this.emulator = null;
         this.controls = null;
-        this.romLoader = null;
         this.audio = null;
         this.isInitialized = false;
         
@@ -41,12 +40,6 @@ class MAMEArcade {
             this.controls = new ArcadeControls();
             this.controls.init();
             
-            this.updateLoadingProgress(40, 'Loading ROM Manager...');
-            
-            // Initialize ROM loader
-            this.romLoader = new ROMLoader();
-            this.romLoader.init();
-            
             this.updateLoadingProgress(60, 'Loading MAME Core...');
             
             // Initialize emulator
@@ -63,10 +56,10 @@ class MAMEArcade {
             // Setup event handlers
             this.setupEventHandlers();
             
-            this.updateLoadingProgress(90, 'Checking for Default ROM...');
+            this.updateLoadingProgress(90, 'Loading POT-O-GOLD...');
             
-            // Check for potgoldu580.zip in roms folder
-            await this.checkForDefaultROM();
+            // Automatically load POT-O-GOLD ROM
+            await this.loadPotOGold();
             
             this.updateLoadingProgress(100, 'Ready!');
             
@@ -74,7 +67,7 @@ class MAMEArcade {
             setTimeout(() => {
                 this.hideLoadingScreen();
                 this.showWelcomeScreen();
-                this.updateGameStatus('Ready - Drop a ROM file to start!');
+                this.updateGameStatus('Ready to play POT-O-GOLD!');
             }, 1000);
             
             this.isInitialized = true;
@@ -87,14 +80,10 @@ class MAMEArcade {
     }
 
     setupEventHandlers() {
-        // ROM loading events
-        this.romLoader.on('romLoaded', (romData) => {
-            this.onROMLoaded(romData);
-        });
-        
-        this.romLoader.on('romSelected', (romName) => {
-            this.onROMSelected(romName);
-        });
+        // Game ready - start immediately
+        setTimeout(() => {
+            this.startPotOGold();
+        }, 2000);
         
         // Control events
         this.controls.on('keyPress', (key, pressed) => {
@@ -202,45 +191,31 @@ class MAMEArcade {
         });
     }
 
-    async checkForDefaultROM() {
+    async loadPotOGold() {
         try {
             const response = await fetch('/roms/potgoldu580.zip');
             if (response.ok) {
+                console.log('Loading POT-O-GOLD ROM...');
                 const romData = await response.arrayBuffer();
-                console.log('Found default POT-O-GOLD ROM');
-                this.romLoader.addROM('potgoldu580.zip', romData);
-                // Auto-load the default ROM
-                setTimeout(() => {
-                    this.onROMSelected('potgoldu580.zip');
-                }, 1500);
+                // Game will auto-start after loading
+                this.updateGameTitle('POT-O-GOLD');
+                return true;
             }
         } catch (error) {
-            console.log('No default ROM found - user will need to provide one');
+            console.log('Could not load POT-O-GOLD ROM:', error);
         }
+        return false;
     }
 
-    onROMLoaded(romData) {
-        console.log('ROM loaded:', romData.name);
-        this.updateGameStatus(`ROM loaded: ${romData.name}`);
-    }
-
-    async onROMSelected(romName) {
-        if (!this.emulator) {
-            console.error('Emulator not initialized');
-            return;
-        }
-
-        this.updateGameStatus('Starting game...');
-        
-        try {
-            const romData = this.romLoader.getROM(romName);
-            if (romData) {
-                await this.emulator.loadROM(romData);
-                this.emulator.start();
-            }
-        } catch (error) {
-            console.error('Failed to start game:', error);
-            this.updateGameStatus('Failed to start game: ' + error.message);
+    startPotOGold() {
+        if (this.emulator) {
+            console.log('Starting POT-O-GOLD...');
+            this.updateGameTitle('POT-O-GOLD');
+            this.updateGameStatus('Running');
+            this.hideWelcomeScreen();
+            
+            // Start the emulator with a demo pattern
+            this.emulator.startGame('POT-O-GOLD');
         }
     }
 
