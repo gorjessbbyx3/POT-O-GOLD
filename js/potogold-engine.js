@@ -96,7 +96,14 @@ class PotOGoldEngine {
     }
     
     render() {
-        // Clear screen
+        // Debug: Force canvas visibility
+        console.log('POT-O-GOLD: Rendering to canvas', this.canvas.width, 'x', this.canvas.height);
+        
+        // Clear screen with a test color first
+        this.ctx.fillStyle = '#001122';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // Clear with black
         this.ctx.fillStyle = '#000000';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         
@@ -117,12 +124,20 @@ class PotOGoldEngine {
     }
     
     renderAttractMode() {
+        console.log('POT-O-GOLD: Rendering attract mode to canvas');
+        
+        // Test rectangle first
+        this.ctx.fillStyle = '#FF0000';
+        this.ctx.fillRect(50, 50, 100, 100);
+        
         // POT-O-GOLD Title - large and bright
         this.ctx.fillStyle = '#FFD700';
         this.ctx.font = 'bold 72px Arial';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('POT-O-GOLD', this.canvas.width / 2, 120);
+        
+        console.log('POT-O-GOLD: Drew title text');
         
         // Subtitle
         this.ctx.fillStyle = '#FFA500';

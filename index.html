@@ -28,22 +28,29 @@
             <!-- Player controls -->
             <div class="player-controls">
                 <h3>Game Controls</h3>
-                <div class="joystick-area">
-                    <div class="joystick" id="joystick">
-                        <div class="joystick-handle"></div>
-                        <div class="direction-indicators">
-                            <div class="direction up" data-key="ArrowUp">↑</div>
-                            <div class="direction down" data-key="ArrowDown">↓</div>
-                            <div class="direction left" data-key="ArrowLeft">←</div>
-                            <div class="direction right" data-key="ArrowRight">→</div>
-                        </div>
-                    </div>
+                <div class="arrow-buttons">
+                    <button class="arrow-button" id="btn-up" data-key="ArrowUp">
+                        <i class="fas fa-chevron-up"></i>
+                        <span>UP</span>
+                    </button>
+                    <button class="arrow-button" id="btn-down" data-key="ArrowDown">
+                        <i class="fas fa-chevron-down"></i>
+                        <span>DOWN</span>
+                    </button>
+                    <button class="arrow-button" id="btn-left" data-key="ArrowLeft">
+                        <i class="fas fa-chevron-left"></i>
+                        <span>LEFT</span>
+                    </button>
+                    <button class="arrow-button" id="btn-right" data-key="ArrowRight">
+                        <i class="fas fa-chevron-right"></i>
+                        <span>RIGHT</span>
+                    </button>
                 </div>
                 
                 <div class="touch-instructions">
                     <div class="instruction-text">
                         <i class="fas fa-hand-pointer"></i>
-                        <span>Touch/Click Screen to Play</span>
+                        <span>Use buttons or click screen</span>
                     </div>
                 </div>
             </div>
@@ -153,8 +160,8 @@
     <!-- Scripts -->
     <script src="wasm/mame2003_plus.js?v=1756774650&bust=true"></script>
     <script src="js/audio.js?v=1756777000&debug=true"></script>
-    <script src="js/controls.js?v=1756777000&debug=true"></script>
-    <script src="js/potogold-engine.js?v=1756777400&fixed=true"></script>
+    <script src="js/controls.js?v=1756777600&fixed=true"></script>
+    <script src="js/potogold-engine.js?v=1756777500&debug=true"></script>
     <script src="js/emulator.js?v=1756777000&debug=true"></script>
     <script src="js/rom-loader.js?v=1756777000&debug=true"></script>
     <script src="js/main.js?v=1756777300&fixed=true"></script>

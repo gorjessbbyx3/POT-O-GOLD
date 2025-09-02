@@ -48,6 +48,9 @@ class ArcadeControls {
         // Setup keyboard events
         this.setupKeyboardEvents();
         
+        // Setup arrow buttons
+        this.setupArrowButtons();
+        
         // Setup visual joystick
         this.setupJoystick();
         
@@ -82,9 +85,16 @@ class ArcadeControls {
 
     setupJoystick() {
         this.joystickElement = document.getElementById('joystick');
-        this.joystickHandle = this.joystickElement.querySelector('.joystick-handle');
+        if (!this.joystickElement) {
+            console.log('Joystick element not found - using arrow buttons instead');
+            return;
+        }
         
-        if (!this.joystickElement || !this.joystickHandle) return;
+        this.joystickHandle = this.joystickElement.querySelector('.joystick-handle');
+        if (!this.joystickHandle) {
+            console.log('Joystick handle not found');
+            return;
+        }
 
         const rect = this.joystickElement.getBoundingClientRect();
         this.joystickCenter = {
@@ -446,6 +456,40 @@ class ArcadeControls {
         if (this.eventListeners[event]) {
             this.eventListeners[event].forEach(callback => callback(...args));
         }
+    }
+
+    setupArrowButtons() {
+        // Setup arrow button click events
+        const buttons = ['btn-up', 'btn-down', 'btn-left', 'btn-right'];
+        
+        buttons.forEach(buttonId => {
+            const button = document.getElementById(buttonId);
+            if (button) {
+                const key = button.dataset.key;
+                
+                // Mouse events
+                button.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    this.handleKeyEvent(key, true);
+                });
+                
+                button.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    this.handleKeyEvent(key, false);
+                });
+                
+                // Touch events
+                button.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.handleKeyEvent(key, true);
+                });
+                
+                button.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.handleKeyEvent(key, false);
+                });
+            }
+        });
     }
 }
 
