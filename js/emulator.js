@@ -102,8 +102,8 @@ class MAMEEmulator {
         // Create a simple fallback renderer for demonstration
         console.log('Creating fallback MAME renderer');
         
-        // Initialize POT-O-GOLD game
-        this.potOGoldGame = new PotOGoldGame(this.canvas);
+        // Initialize POT-O-GOLD multi-game system
+        this.casinoPotOGold = new CasinoPotOGold(this.canvas);
         
         this.mameModule = {
             // Mock MAME functions that integrate with our game
@@ -113,14 +113,14 @@ class MAMEEmulator {
             },
             
             start: () => {
-                console.log('Mock: Starting POT-O-GOLD game');
-                this.potOGoldGame.start();
+                console.log('Mock: Starting POT-O-GOLD casino system');
+                this.casinoPotOGold.start();
                 return true;
             },
             
             stop: () => {
-                console.log('Mock: Stopping POT-O-GOLD game');
-                this.potOGoldGame.stop();
+                console.log('Mock: Stopping POT-O-GOLD casino system');
+                this.casinoPotOGold.stop();
                 return true;
             },
             
@@ -131,22 +131,15 @@ class MAMEEmulator {
             
             handleInput: (key, pressed) => {
                 console.log('Mock: Input', key, pressed ? 'pressed' : 'released');
-                // Forward input to game if needed
-                if (this.potOGoldGame && pressed) {
-                    // Handle keyboard input for movement
-                    if (key === 'up') this.potOGoldGame.input.targetY -= 30;
-                    if (key === 'down') this.potOGoldGame.input.targetY += 30;
-                    if (key === 'left') this.potOGoldGame.input.targetX -= 30;
-                    if (key === 'right') this.potOGoldGame.input.targetX += 30;
-                    if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
-                        this.potOGoldGame.input.moving = true;
-                    }
+                // Forward input to casino system if needed
+                if (this.casinoPotOGold && pressed) {
+                    this.casinoPotOGold.handleKeyInput(key);
                 }
             },
             
             handleTouch: (x, y, pressed) => {
-                if (this.potOGoldGame && pressed) {
-                    this.potOGoldGame.handleTouch(x, y);
+                if (this.casinoPotOGold && pressed) {
+                    this.casinoPotOGold.handleTouch(x, y);
                 }
             },
             
