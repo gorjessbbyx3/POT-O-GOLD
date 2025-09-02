@@ -104,6 +104,7 @@ class MAMEEmulator {
         
         // Initialize POT-O-GOLD multi-game system
         this.casinoPotOGold = new CasinoPotOGold(this.canvas);
+        this.usingCasinoSystem = true; // Flag to indicate we're using the casino system
         
         this.mameModule = {
             // Mock MAME functions that integrate with our game
@@ -125,8 +126,8 @@ class MAMEEmulator {
             },
             
             getFrameBuffer: () => {
-                // The game renders directly to canvas, so we don't need frame buffer
-                return new Uint8Array(this.config.width * this.config.height * 4);
+                // Return null to indicate the casino system handles its own rendering
+                return null;
             },
             
             handleInput: (key, pressed) => {
@@ -235,8 +236,8 @@ class MAMEEmulator {
 
     start() {
         if (!this.currentROM) {
-            console.log('No ROM loaded, starting with test pattern');
-            this.currentROM = { name: 'POT-O-GOLD Demo' };
+            console.log('No ROM loaded, starting casino system');
+            this.currentROM = { name: 'POT-O-GOLD Casino' };
         }
 
         console.log('Starting game:', this.currentROM.name);
@@ -246,7 +247,12 @@ class MAMEEmulator {
             
             if (success) {
                 this.isRunning = true;
-                this.startRenderLoop();
+                
+                // Only start render loop if not using casino system
+                if (!this.usingCasinoSystem) {
+                    this.startRenderLoop();
+                }
+                
                 this.emit('gameStarted', this.currentROM.name);
                 console.log('Game started');
             } else {
@@ -287,7 +293,8 @@ class MAMEEmulator {
                 // Get frame data from MAME
                 const frameData = this.mameModule.getFrameBuffer();
                 
-                if (frameData) {
+                // Only render frame buffer if we have data (not using casino system)
+                if (frameData && frameData.length > 0) {
                     this.renderFrame(frameData);
                 }
                 
