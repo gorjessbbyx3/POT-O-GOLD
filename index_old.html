@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>MAME WebAssembly Arcade Emulator</title>
+    <link rel="stylesheet" href="css/style.css?v=1756774650&bust=true">
+    <link rel="stylesheet" href="css/arcade.css?v=1756774650&bust=true">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="arcade-cabinet">
+        <!-- Header with neon title -->
+        <header class="cabinet-header">
+            <h1 class="neon-title">
+                <i class="fas fa-coins"></i>
+                POT-O-GOLD
+                <i class="fas fa-coins"></i>
+            </h1>
+            <div class="subtitle">MAME Arcade Emulator</div>
+        </header>
+
+        <!-- Main game display area -->
+        <div class="game-display">
+            <div class="screen-bezel">
+                <canvas id="gameCanvas" width="320" height="240"></canvas>
+                <div id="loadingScreen" class="loading-screen">
+                    <div class="loading-content">
+                        <i class="fas fa-coins spinning"></i>
+                        <h2>POT-O-GOLD</h2>
+                        <p>Initializing MAME Core...</p>
+                        <div class="progress-bar">
+                            <div id="loadingProgress" class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="welcomeScreen" class="welcome-screen">
+                    <div class="welcome-content">
+                        <i class="fas fa-coins"></i>
+                        <h2>POT-O-GOLD</h2>
+                        <p>Touch or click the screen to play!</p>
+                        <div class="game-instructions">
+                            <span>Use arrow keys to move</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Game info panel -->
+            <div class="game-info">
+                <div id="gameTitle" class="game-title">No Game Loaded</div>
+                <div id="gameStatus" class="game-status">Ready</div>
+            </div>
+        </div>
+
+        <!-- Control panel -->
+        <div class="control-panel">
+            <!-- Player controls -->
+            <div class="player-controls">
+                <div class="joystick-area">
+                    <div class="joystick" id="joystick">
+                        <div class="joystick-handle"></div>
+                        <div class="direction-indicators">
+                            <div class="direction up" data-key="ArrowUp">↑</div>
+                            <div class="direction down" data-key="ArrowDown">↓</div>
+                            <div class="direction left" data-key="ArrowLeft">←</div>
+                            <div class="direction right" data-key="ArrowRight">→</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="touch-instructions">
+                    <div class="instruction-text">
+                        <i class="fas fa-hand-pointer"></i>
+                        <span>Touch/Click Screen to Play</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System controls -->
+            <div class="system-controls">
+                <button class="system-button start" id="btn-start" data-key="Digit1">
+                    <i class="fas fa-play"></i>
+                    <span>START</span>
+                    <small>1</small>
+                </button>
+                <button class="system-button coin" id="btn-coin" data-key="Digit5">
+                    <i class="fas fa-coins"></i>
+                    <span>COIN</span>
+                    <small>5</small>
+                </button>
+                <button class="system-button reset" id="btn-reset" data-key="KeyR">
+                    <i class="fas fa-redo"></i>
+                    <span>RESET</span>
+                    <small>R</small>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- Settings panel -->
+        <div class="settings-panel">
+            <button class="settings-toggle" id="settingsToggle">
+                <i class="fas fa-cog"></i>
+            </button>
+            <div class="settings-content" id="settingsContent">
+                <h4>Audio Settings</h4>
+                <div class="setting-group">
+                    <label for="volumeSlider">Volume:</label>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="70">
+                    <span id="volumeValue">70%</span>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="muteAudio"> Mute Audio
+                    </label>
+                </div>
+                
+                <h4>Display Settings</h4>
+                <div class="setting-group">
+                    <button class="setting-button" id="fullscreenBtn">
+                        <i class="fas fa-expand"></i> Fullscreen
+                    </button>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="scanlines"> CRT Scanlines
+                    </label>
+                </div>
+                
+                <h4>Save States</h4>
+                <div class="setting-group">
+                    <button class="setting-button" id="saveStateBtn">
+                        <i class="fas fa-save"></i> Save State
+                    </button>
+                    <button class="setting-button" id="loadStateBtn">
+                        <i class="fas fa-upload"></i> Load State
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio context (hidden) -->
+    <audio id="audioElement" hidden></audio>
+
+    <!-- Scripts -->
+    <script src="wasm/mame2003_plus.js?v=1756774650&bust=true"></script>
+    <script src="js/audio.js?v=1756777000&debug=true"></script>
+    <script src="js/controls.js?v=1756777000&debug=true"></script>
+    <script src="js/potogold-engine.js?v=1756777000&debug=true"></script>
+    <script src="js/emulator.js?v=1756777000&debug=true"></script>
+    <script src="js/rom-loader.js?v=1756777000&debug=true"></script>
+    <script src="js/main.js?v=1756777000&debug=true"></script>
+</body>
+</html>

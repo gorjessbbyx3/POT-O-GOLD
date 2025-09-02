@@ -7,60 +7,27 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>MAME WebAssembly Arcade Emulator</title>
-    <link rel="stylesheet" href="css/style.css?v=1756774650&bust=true">
+    <link rel="stylesheet" href="css/style.css?v=1756777100&sidebar=true">
+    <link rel="stylesheet" href="css/sidebar.css?v=1756777100">
     <link rel="stylesheet" href="css/arcade.css?v=1756774650&bust=true">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="arcade-cabinet">
-        <!-- Header with neon title -->
-        <header class="cabinet-header">
-            <h1 class="neon-title">
-                <i class="fas fa-coins"></i>
-                POT-O-GOLD
-                <i class="fas fa-coins"></i>
-            </h1>
-            <div class="subtitle">MAME Arcade Emulator</div>
-        </header>
-
-        <!-- Main game display area -->
-        <div class="game-display">
-            <div class="screen-bezel">
-                <canvas id="gameCanvas" width="320" height="240"></canvas>
-                <div id="loadingScreen" class="loading-screen">
-                    <div class="loading-content">
-                        <i class="fas fa-coins spinning"></i>
-                        <h2>POT-O-GOLD</h2>
-                        <p>Initializing MAME Core...</p>
-                        <div class="progress-bar">
-                            <div id="loadingProgress" class="progress-fill"></div>
-                        </div>
-                    </div>
-                </div>
-                <div id="welcomeScreen" class="welcome-screen">
-                    <div class="welcome-content">
-                        <i class="fas fa-coins"></i>
-                        <h2>POT-O-GOLD</h2>
-                        <p>Touch or click the screen to play!</p>
-                        <div class="game-instructions">
-                            <span>Use arrow keys to move</span>
-                        </div>
-                    </div>
-                </div>
+    <div class="arcade-layout">
+        <!-- Sidebar with all controls -->
+        <aside class="control-sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">
+                    <i class="fas fa-coins"></i>
+                    POT-O-GOLD
+                </h2>
+                <div class="sidebar-subtitle">MAME Emulator</div>
             </div>
-            
-            <!-- Game info panel -->
-            <div class="game-info">
-                <div id="gameTitle" class="game-title">No Game Loaded</div>
-                <div id="gameStatus" class="game-status">Ready</div>
-            </div>
-        </div>
 
-        <!-- Control panel -->
-        <div class="control-panel">
             <!-- Player controls -->
             <div class="player-controls">
+                <h3>Game Controls</h3>
                 <div class="joystick-area">
                     <div class="joystick" id="joystick">
                         <div class="joystick-handle"></div>
@@ -83,6 +50,7 @@
 
             <!-- System controls -->
             <div class="system-controls">
+                <h3>System Controls</h3>
                 <button class="system-button start" id="btn-start" data-key="Digit1">
                     <i class="fas fa-play"></i>
                     <span>START</span>
@@ -99,15 +67,11 @@
                     <small>R</small>
                 </button>
             </div>
-        </div>
 
-
-        <!-- Settings panel -->
-        <div class="settings-panel">
-            <button class="settings-toggle" id="settingsToggle">
-                <i class="fas fa-cog"></i>
-            </button>
-            <div class="settings-content" id="settingsContent">
+            <!-- Settings section -->
+            <div class="settings-section">
+                <h3>Settings</h3>
+                
                 <h4>Audio Settings</h4>
                 <div class="setting-group">
                     <label for="volumeSlider">Volume:</label>
@@ -128,24 +92,62 @@
                 </div>
                 <div class="setting-group">
                     <label>
-                        <input type="checkbox" id="scanlines"> CRT Scanlines
+                        <input type="checkbox" id="scanlines"> Scanlines
                     </label>
                 </div>
                 
-                <h4>Save States</h4>
+                <h4>Emulator Settings</h4>
                 <div class="setting-group">
                     <button class="setting-button" id="saveStateBtn">
                         <i class="fas fa-save"></i> Save State
                     </button>
+                </div>
+                <div class="setting-group">
                     <button class="setting-button" id="loadStateBtn">
-                        <i class="fas fa-upload"></i> Load State
+                        <i class="fas fa-folder-open"></i> Load State
                     </button>
                 </div>
             </div>
-        </div>
+
+            <!-- Game info -->
+            <div class="game-info-sidebar">
+                <h3>Game Status</h3>
+                <div id="gameTitle" class="game-title">No Game Loaded</div>
+                <div id="gameStatus" class="game-status">Ready</div>
+            </div>
+        </aside>
+
+        <!-- Main game area -->
+        <main class="game-main">
+            <div class="game-display">
+                <div class="screen-bezel">
+                    <canvas id="gameCanvas" width="320" height="240"></canvas>
+                    <div id="loadingScreen" class="loading-screen">
+                        <div class="loading-content">
+                            <i class="fas fa-coins spinning"></i>
+                            <h2>POT-O-GOLD</h2>
+                            <p>Initializing MAME Core...</p>
+                            <div class="progress-bar">
+                                <div id="loadingProgress" class="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="welcomeScreen" class="welcome-screen">
+                        <div class="welcome-content">
+                            <i class="fas fa-coins"></i>
+                            <h2>POT-O-GOLD</h2>
+                            <p>Touch or click the screen to play!</p>
+                            <div class="game-instructions">
+                                <span>Use arrow keys to move</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 
-    <!-- Audio context (hidden) -->
+    <!-- Audio element for sound effects -->
     <audio id="audioElement" hidden></audio>
 
     <!-- Scripts -->
