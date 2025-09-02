@@ -21,7 +21,7 @@ class ROMLoader {
             romInstructions.className = 'rom-instructions';
             romInstructions.innerHTML = `
                 <h3>Load POT-O-GOLD ROM</h3>
-                <p>Click here to load potgoldu580.zip ROM file</p>
+                <p>Click here to load the real POT-O-GOLD arcade game</p>
                 <button id="loadRomBtn" class="load-rom-btn">Load ROM</button>
                 <div class="rom-status" id="romStatus"></div>
             `;
@@ -39,21 +39,30 @@ class ROMLoader {
         statusEl.textContent = 'Loading ROM...';
         
         try {
-            const response = await fetch('/roms/potgoldu580.zip');
+            // Try the uploaded 7z file first
+            let response = await fetch('/roms/potgoldu580.7z');
+            let romName = 'potgoldu580.7z';
+            
             if (!response.ok) {
-                throw new Error('ROM file not found');
+                // Fallback to zip file
+                response = await fetch('/roms/potgoldu580.zip');
+                romName = 'potgoldu580.zip';
+                
+                if (!response.ok) {
+                    throw new Error('No ROM file found');
+                }
             }
             
             const romData = await response.arrayBuffer();
             const romInfo = {
-                name: 'potgoldu580.zip',
+                name: romName,
                 data: romData
             };
             
             await this.emulator.loadROM(romInfo);
             this.emulator.start();
             
-            statusEl.textContent = 'ROM loaded successfully!';
+            statusEl.textContent = `ROM loaded successfully! (${romName})`;
             
             // Hide welcome screen after successful load
             setTimeout(() => {

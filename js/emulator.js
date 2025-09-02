@@ -273,12 +273,20 @@ class MAMEEmulator {
 
     async loadDefaultROM() {
         try {
-            // Load the POT-O-GOLD ROM
-            const response = await fetch('/roms/potgoldu580.zip');
+            // Try the uploaded 7z file first
+            let response = await fetch('/roms/potgoldu580.7z');
+            let romName = 'potgoldu580.7z';
+            
+            if (!response.ok) {
+                // Fallback to zip file
+                response = await fetch('/roms/potgoldu580.zip');
+                romName = 'potgoldu580.zip';
+            }
+            
             if (response.ok) {
                 const romData = await response.arrayBuffer();
                 await this.loadROM({
-                    name: 'potgoldu580.zip',
+                    name: romName,
                     data: romData
                 });
             }
