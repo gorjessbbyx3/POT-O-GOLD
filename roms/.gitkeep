@@ -1,0 +1,12 @@
+# ROMs Directory
+
+This directory is for ROM files. Place your arcade ROM files here.
+
+Supported formats:
+- .zip
+- .7z 
+- .rar
+
+For POT-O-GOLD, place the `potgoldu580.zip` ROM file here for automatic loading.
+
+Note: ROM files are not included with this emulator. You must legally obtain ROM files from sources that allow redistribution or from original cartridges/boards you own.
