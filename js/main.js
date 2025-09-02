@@ -56,10 +56,10 @@ class MAMEArcade {
             // Setup event handlers
             this.setupEventHandlers();
             
-            this.updateLoadingProgress(90, 'Loading POT-O-GOLD Casino...');
+            this.updateLoadingProgress(90, 'Initializing ROM Loader...');
             
-            // Initialize POT-O-GOLD casino system
-            await this.loadPotOGold();
+            // Initialize ROM loader
+            this.romLoader = new ROMLoader(this.emulator);
             
             this.updateLoadingProgress(100, 'Ready!');
             
@@ -67,7 +67,7 @@ class MAMEArcade {
             setTimeout(() => {
                 this.hideLoadingScreen();
                 this.showWelcomeScreen();
-                this.updateGameStatus('Ready to play POT-O-GOLD Casino!');
+                this.updateGameStatus('Ready to load POT-O-GOLD ROM!');
             }, 1000);
             
             this.isInitialized = true;
@@ -80,10 +80,7 @@ class MAMEArcade {
     }
 
     setupEventHandlers() {
-        // Game ready - start immediately
-        setTimeout(() => {
-            this.startPotOGold();
-        }, 2000);
+        // Wait for ROM to be loaded
         
         // Control events
         this.controls.on('keyPress', (key, pressed) => {
@@ -191,33 +188,6 @@ class MAMEArcade {
         });
     }
 
-    async loadPotOGold() {
-        try {
-            const response = await fetch('/roms/potgoldu580.zip');
-            if (response.ok) {
-                console.log('Loading POT-O-GOLD Casino...');
-                const romData = await response.arrayBuffer();
-                // Casino system will auto-start after loading
-                this.updateGameTitle('POT-O-GOLD CASINO');
-                return true;
-            }
-        } catch (error) {
-            console.log('Could not load POT-O-GOLD ROM:', error);
-        }
-        return false;
-    }
-
-    startPotOGold() {
-        if (this.emulator) {
-            console.log('Starting POT-O-GOLD...');
-            this.updateGameTitle('POT-O-GOLD CASINO');
-            this.updateGameStatus('Running');
-            this.hideWelcomeScreen();
-            
-            // Start the casino system
-            this.emulator.start();
-        }
-    }
 
     showLoadingScreen() {
         this.elements.loadingScreen.style.display = 'flex';
