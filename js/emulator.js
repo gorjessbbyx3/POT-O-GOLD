@@ -54,6 +54,12 @@ class MAMEEmulator {
                 resolve();
                 return;
             }
+            
+            // Force fallback for now to debug rendering
+            console.warn('FORCING fallback renderer for debugging');
+            this.createFallbackRenderer();
+            resolve();
+            return;
 
             // Check if Module is already initialized
             if (Module._wasmReady || (Module.loadROM && Module.start)) {
@@ -100,6 +106,11 @@ class MAMEEmulator {
 
     createFallbackRenderer() {
         console.log('Creating POT-O-GOLD game engine');
+        
+        // Get canvas and log details
+        console.log('Canvas element:', this.canvas);
+        console.log('Canvas dimensions:', this.canvas.width, 'x', this.canvas.height);
+        console.log('Canvas parent:', this.canvas.parentElement);
         
         // Initialize the real POT-O-GOLD game engine
         this.gameEngine = new PotOGoldEngine(this.canvas);

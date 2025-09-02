@@ -124,20 +124,31 @@ class PotOGoldEngine {
     }
     
     renderAttractMode() {
-        console.log('POT-O-GOLD: Rendering attract mode to canvas');
+        console.log('POT-O-GOLD: Rendering attract mode to canvas', this.canvas.width, 'x', this.canvas.height);
         
-        // Test rectangle first
+        // Test rectangle first - make it VERY visible
         this.ctx.fillStyle = '#FF0000';
-        this.ctx.fillRect(50, 50, 100, 100);
+        this.ctx.fillRect(0, 0, 200, 200);
+        console.log('POT-O-GOLD: Drew red test rectangle');
+        
+        // Test green rectangle
+        this.ctx.fillStyle = '#00FF00';
+        this.ctx.fillRect(200, 0, 200, 200);
+        console.log('POT-O-GOLD: Drew green test rectangle');
+        
+        // Test blue rectangle
+        this.ctx.fillStyle = '#0000FF';
+        this.ctx.fillRect(400, 0, 200, 200);
+        console.log('POT-O-GOLD: Drew blue test rectangle');
         
         // POT-O-GOLD Title - large and bright
-        this.ctx.fillStyle = '#FFD700';
-        this.ctx.font = 'bold 72px Arial';
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.font = 'bold 100px Arial';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('POT-O-GOLD', this.canvas.width / 2, 120);
+        this.ctx.fillText('POT-O-GOLD TEST', this.canvas.width / 2, this.canvas.height / 2);
         
-        console.log('POT-O-GOLD: Drew title text');
+        console.log('POT-O-GOLD: Drew title text at', this.canvas.width / 2, this.canvas.height / 2);
         
         // Subtitle
         this.ctx.fillStyle = '#FFA500';
