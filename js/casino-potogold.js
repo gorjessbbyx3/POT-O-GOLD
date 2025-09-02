@@ -382,29 +382,12 @@ class CasinoPotOGold {
     }
     
     render() {
-        // Clear canvas with gradient background
-        const gradient = this.ctx.createLinearGradient(0, 0, 0, this.height);
-        gradient.addColorStop(0, '#1a0033');
-        gradient.addColorStop(0.5, '#330066');
-        gradient.addColorStop(1, '#1a0033');
-        this.ctx.fillStyle = gradient;
+        // Clear canvas with solid black background
+        this.ctx.fillStyle = '#000000';
         this.ctx.fillRect(0, 0, this.width, this.height);
         
-        if (this.attractMode) {
-            this.drawAttractMode();
-        } else {
-            switch (this.currentGame) {
-                case 'MAIN_MENU':
-                    this.drawMainMenu();
-                    break;
-                case 'SLOTS':
-                    this.drawSlotsGame();
-                    break;
-                default:
-                    this.drawGamePlaceholder();
-                    break;
-            }
-        }
+        // Always show main menu for now (bypass attract mode)
+        this.drawMainMenu();
         
         // Draw win effects
         if (this.winAnimationTime > 0) {
@@ -444,13 +427,10 @@ class CasinoPotOGold {
     
     drawMainMenu() {
         // Title
-        this.ctx.font = 'bold 36px Orbitron, serif';
+        this.ctx.font = 'bold 36px Arial, sans-serif';
         this.ctx.fillStyle = '#FFD700';
-        this.ctx.shadowColor = '#FFD700';
-        this.ctx.shadowBlur = 15;
         this.ctx.textAlign = 'center';
         this.ctx.fillText('POT-O-GOLD GAMING SYSTEM', this.width / 2, 80);
-        this.ctx.shadowBlur = 0;
         
         // Game selection buttons
         for (const button of this.menuButtons) {
