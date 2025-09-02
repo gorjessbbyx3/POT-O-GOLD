@@ -28,9 +28,9 @@ class PotOGoldEngine {
     }
     
     setupCanvas() {
-        // Match the emulator's canvas size
-        this.canvas.width = 800;
-        this.canvas.height = 600;
+        // Match the emulator's larger canvas size
+        this.canvas.width = 1200;
+        this.canvas.height = 900;
         this.ctx.fillStyle = '#000000';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         console.log('POT-O-GOLD Canvas setup:', this.canvas.width, 'x', this.canvas.height);
