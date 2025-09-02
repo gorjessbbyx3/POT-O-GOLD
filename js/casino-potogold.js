@@ -24,7 +24,7 @@ class CasinoPotOGold {
         
         // Multi-game system state
         this.currentGame = 'MAIN_MENU';
-        this.attractMode = true;
+        this.attractMode = false;
         this.attractTimer = 0;
         
         // Available games from the manual
@@ -94,6 +94,10 @@ class CasinoPotOGold {
         this.canvas.width = this.width;
         this.canvas.height = this.height;
         this.ctx.imageSmoothingEnabled = true;
+        
+        // Force immediate render to main menu
+        this.attractMode = false;
+        this.currentGame = 'MAIN_MENU';
     }
     
     initializeReels() {
@@ -120,6 +124,8 @@ class CasinoPotOGold {
     
     start() {
         this.isRunning = true;
+        this.attractMode = false;
+        this.currentGame = 'MAIN_MENU';
         this.gameLoop();
     }
     
