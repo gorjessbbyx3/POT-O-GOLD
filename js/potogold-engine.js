@@ -24,6 +24,7 @@ class PotOGoldEngine {
         
         this.setupCanvas();
         this.setupGameVariables();
+        this.setupGameStates();
     }
     
     setupCanvas() {
@@ -40,6 +41,114 @@ class PotOGoldEngine {
         this.blinkTimer = 0;
         this.selectedMenuItem = 0;
         this.menuItems = this.games.slice();
+    }
+    
+    setupGameStates() {
+        // Poker game state
+        this.poker = {
+            hand: [],
+            deck: [],
+            gamePhase: 'deal', // deal, hold, result
+            held: [false, false, false, false, false]
+        };
+        
+        // Blackjack game state
+        this.blackjack = {
+            playerHand: [],
+            dealerHand: [],
+            gamePhase: 'betting', // betting, dealing, playing, dealer, result
+            playerScore: 0,
+            dealerScore: 0
+        };
+        
+        // Slots game state
+        this.slots = {
+            reels: [0, 0, 0],
+            spinning: false,
+            spinTime: 0,
+            symbols: ['🍒', '🍋', '🍊', '⭐', '💎', '7️⃣']
+        };
+        
+        // Keno game state
+        this.keno = {
+            selectedNumbers: [],
+            drawnNumbers: [],
+            gamePhase: 'select', // select, draw, result
+            maxSelections: 10
+        };
+        
+        // Bingo game state  
+        this.bingo = {
+            card: [],
+            calledNumbers: [],
+            gamePhase: 'play', // play, result
+            markedSpots: []
+        };
+        
+        this.initializeGames();
+    }
+    
+    initializeGames() {
+        // Create a deck of cards
+        this.createDeck();
+        
+        // Initialize bingo card
+        this.generateBingoCard();
+    }
+    
+    createDeck() {
+        const suits = ['♠', '♥', '♦', '♣'];
+        const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        this.poker.deck = [];
+        
+        for (let suit of suits) {
+            for (let value of values) {
+                this.poker.deck.push({value, suit, numValue: this.getCardValue(value)});
+            }
+        }
+    }
+    
+    getCardValue(value) {
+        if (value === 'A') return 11;
+        if (['J', 'Q', 'K'].includes(value)) return 10;
+        return parseInt(value);
+    }
+    
+    shuffleDeck() {
+        for (let i = this.poker.deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.poker.deck[i], this.poker.deck[j]] = [this.poker.deck[j], this.poker.deck[i]];
+        }
+    }
+    
+    generateBingoCard() {
+        this.bingo.card = [];
+        const ranges = [
+            [1, 15],   // B
+            [16, 30],  // I
+            [31, 45],  // N
+            [46, 60],  // G
+            [61, 75]   // O
+        ];
+        
+        for (let col = 0; col < 5; col++) {
+            const column = [];
+            const [min, max] = ranges[col];
+            const numbers = [];
+            
+            // Generate unique random numbers for this column
+            while (numbers.length < 5) {
+                const num = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (!numbers.includes(num)) {
+                    numbers.push(num);
+                }
+            }
+            
+            this.bingo.card.push(numbers);
+        }
+        
+        // Mark center as FREE
+        this.bingo.card[2][2] = 'FREE';
     }
     
     loadROM(romData) {
@@ -225,13 +334,54 @@ class PotOGoldEngine {
     }
     
     renderPoker() {
+        if (this.poker.gamePhase === 'deal') {
+            // Deal initial hand
+            if (this.poker.hand.length === 0) {
+                this.shuffleDeck();
+                for (let i = 0; i < 5; i++) {
+                    this.poker.hand.push(this.poker.deck.pop());
+                }
+                this.poker.gamePhase = 'hold';
+            }
+        }
+        
+        // Draw cards
         this.ctx.fillStyle = '#FFFFFF';
         this.ctx.font = '20px Arial';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('POKER GAME', this.canvas.width / 2, 150);
-        this.ctx.fillText('Cards: A♠ K♠ Q♠ J♠ 10♠', this.canvas.width / 2, 200);
-        this.ctx.fillText('ROYAL FLUSH!', this.canvas.width / 2, 250);
-        this.ctx.fillText('WIN: 1000 CREDITS', this.canvas.width / 2, 300);
+        this.ctx.fillText('VIDEO POKER', this.canvas.width / 2, 100);
+        
+        // Draw hand
+        for (let i = 0; i < 5; i++) {
+            const card = this.poker.hand[i];
+            const x = 100 + (i * 120);
+            const y = 200;
+            
+            // Card background
+            this.ctx.fillStyle = '#FFFFFF';
+            this.ctx.fillRect(x, y, 100, 140);
+            this.ctx.strokeStyle = '#000000';
+            this.ctx.lineWidth = 2;
+            this.ctx.strokeRect(x, y, 100, 140);
+            
+            // Card text
+            this.ctx.fillStyle = card.suit === '♥' || card.suit === '♦' ? '#FF0000' : '#000000';
+            this.ctx.font = '16px Arial';
+            this.ctx.fillText(`${card.value}${card.suit}`, x + 50, y + 80);
+            
+            // Hold indicator
+            if (this.poker.held[i]) {
+                this.ctx.fillStyle = '#FFFF00';
+                this.ctx.font = 'bold 14px Arial';
+                this.ctx.fillText('HELD', x + 50, y + 120);
+            }
+        }
+        
+        // Instructions
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.font = '18px Arial';
+        this.ctx.fillText('USE ARROW KEYS TO SELECT CARDS', this.canvas.width / 2, 400);
+        this.ctx.fillText('PRESS START TO HOLD/DRAW', this.canvas.width / 2, 430);
     }
     
     renderBlackjack() {
@@ -246,11 +396,58 @@ class PotOGoldEngine {
     
     renderSlots() {
         this.ctx.fillStyle = '#FFFFFF';
-        this.ctx.font = '24px Arial';
+        this.ctx.font = '28px Arial';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('🍒 🍒 🍒', this.canvas.width / 2, 200);
-        this.ctx.fillText('THREE CHERRIES!', this.canvas.width / 2, 250);
-        this.ctx.fillText('WIN: 500 CREDITS', this.canvas.width / 2, 300);
+        this.ctx.fillText('SLOT MACHINE', this.canvas.width / 2, 100);
+        
+        // Draw slot reels
+        for (let i = 0; i < 3; i++) {
+            const x = 200 + (i * 150);
+            const y = 200;
+            
+            // Reel background
+            this.ctx.fillStyle = '#333333';
+            this.ctx.fillRect(x, y, 120, 120);
+            this.ctx.strokeStyle = '#FFFFFF';
+            this.ctx.lineWidth = 3;
+            this.ctx.strokeRect(x, y, 120, 120);
+            
+            // Symbol
+            if (this.slots.spinning) {
+                // Show random symbols while spinning
+                const randomSymbol = this.slots.symbols[Math.floor(Math.random() * this.slots.symbols.length)];
+                this.ctx.font = '60px Arial';
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.fillText(randomSymbol, x + 60, y + 80);
+                
+                this.slots.spinTime--;
+                if (this.slots.spinTime <= 0) {
+                    this.slots.spinning = false;
+                    // Set final reel values
+                    this.slots.reels[i] = Math.floor(Math.random() * this.slots.symbols.length);
+                }
+            } else {
+                this.ctx.font = '60px Arial';
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.fillText(this.slots.symbols[this.slots.reels[i]], x + 60, y + 80);
+            }
+        }
+        
+        // Instructions
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.font = '20px Arial';
+        if (this.slots.spinning) {
+            this.ctx.fillText('SPINNING...', this.canvas.width / 2, 400);
+        } else {
+            this.ctx.fillText('PRESS START TO SPIN', this.canvas.width / 2, 400);
+            
+            // Check for win
+            if (this.slots.reels[0] === this.slots.reels[1] && this.slots.reels[1] === this.slots.reels[2]) {
+                this.ctx.fillStyle = '#FFFF00';
+                this.ctx.fillText('THREE OF A KIND! WIN!', this.canvas.width / 2, 430);
+                this.score += 100;
+            }
+        }
     }
     
     renderKeno() {

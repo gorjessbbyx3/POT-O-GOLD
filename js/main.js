@@ -65,13 +65,23 @@ class MAMEArcade {
                 console.log('ROMLoader not found, using direct emulator');
             }
             
-            this.updateLoadingProgress(100, 'Ready!');
+            this.updateLoadingProgress(95, 'Loading POT-O-GOLD ROM...');
+            
+            // Auto-load the ROM
+            try {
+                await this.emulator.loadDefaultROM();
+                this.updateLoadingProgress(100, 'ROM Loaded! Ready to play!');
+                this.updateGameStatus('POT-O-GOLD ROM loaded - Press START to play!');
+            } catch (error) {
+                console.error('Failed to auto-load ROM:', error);
+                this.updateLoadingProgress(100, 'Ready!');
+                this.updateGameStatus('Ready to load POT-O-GOLD ROM!');
+            }
             
             // Hide loading screen after short delay
             setTimeout(() => {
                 this.hideLoadingScreen();
                 this.showWelcomeScreen();
-                this.updateGameStatus('Ready to load POT-O-GOLD ROM!');
             }, 1000);
             
             this.isInitialized = true;
