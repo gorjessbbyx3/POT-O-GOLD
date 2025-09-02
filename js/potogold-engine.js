@@ -124,50 +124,29 @@ class PotOGoldEngine {
     }
     
     renderAttractMode() {
-        console.log('POT-O-GOLD: Rendering attract mode to canvas', this.canvas.width, 'x', this.canvas.height);
-        
-        // Test rectangle first - make it VERY visible
-        this.ctx.fillStyle = '#FF0000';
-        this.ctx.fillRect(0, 0, 200, 200);
-        console.log('POT-O-GOLD: Drew red test rectangle');
-        
-        // Test green rectangle
-        this.ctx.fillStyle = '#00FF00';
-        this.ctx.fillRect(200, 0, 200, 200);
-        console.log('POT-O-GOLD: Drew green test rectangle');
-        
-        // Test blue rectangle
-        this.ctx.fillStyle = '#0000FF';
-        this.ctx.fillRect(400, 0, 200, 200);
-        console.log('POT-O-GOLD: Drew blue test rectangle');
-        
-        // POT-O-GOLD Title - large and bright
-        this.ctx.fillStyle = '#FFFFFF';
-        this.ctx.font = 'bold 100px Arial';
+        // POT-O-GOLD Title
+        this.ctx.fillStyle = '#FFD700';
+        this.ctx.font = 'bold 80px Arial';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('POT-O-GOLD TEST', this.canvas.width / 2, this.canvas.height / 2);
-        
-        console.log('POT-O-GOLD: Drew title text at', this.canvas.width / 2, this.canvas.height / 2);
+        this.ctx.fillText('POT-O-GOLD', this.canvas.width / 2, 120);
         
         // Subtitle
         this.ctx.fillStyle = '#FFA500';
         this.ctx.font = 'bold 32px Arial';
-        this.ctx.textAlign = 'center';
         this.ctx.fillText('5-in-1 Casino Games', this.canvas.width / 2, 200);
         
         // Current game highlight
-        this.ctx.fillStyle = '#00FF00';
-        this.ctx.font = 'bold 40px Arial';
+        this.ctx.fillStyle = this.blinkTimer % 60 < 30 ? '#00FF00' : '#FFFF00';
+        this.ctx.font = 'bold 48px Arial';
         this.ctx.fillText('▶ ' + this.games[this.currentGame] + ' ◀', this.canvas.width / 2, 300);
         
         // Instructions
         this.ctx.fillStyle = '#FFFFFF';
-        this.ctx.font = '24px Arial';
-        this.ctx.fillText('5-IN-1 CASINO GAMES', this.canvas.width / 2, 120);
-        
-        // Current game highlight
-        this.ctx.fillStyle = '#00FF00';
+        this.ctx.font = '28px Arial';
+        this.ctx.fillText('INSERT COIN TO PLAY', this.canvas.width / 2, 400);
+        this.ctx.fillText('USE ARROW KEYS TO SELECT GAME', this.canvas.width / 2, 440);
+        this.ctx.fillText('PRESS START TO BEGIN', this.canvas.width / 2, 480);
         this.ctx.font = 'bold 32px Arial';
         this.ctx.fillText(this.games[this.currentGame], this.canvas.width / 2, 200);
         
@@ -343,20 +322,25 @@ class PotOGoldEngine {
     insertCoin() {
         this.credits++;
         console.log('Coin inserted, credits:', this.credits);
-        
-        if (this.gameState === 'attract') {
-            this.gameState = 'menu';
-        }
     }
     
     handleStart() {
-        if (this.gameState === 'menu' && this.credits > 0) {
+        console.log('Start pressed in state:', this.gameState, 'Credits:', this.credits);
+        
+        if (this.gameState === 'attract' && this.credits > 0) {
+            this.credits--;
+            this.gameState = 'menu';
+            this.selectedMenuItem = 0;
+            console.log('Entering menu mode');
+        } else if (this.gameState === 'menu' && this.credits > 0) {
             this.credits--;
             this.gameState = 'playing';
-            this.score += 100; // Base score for starting game
+            this.currentGame = this.selectedMenuItem;
+            this.score += 100;
+            console.log('Starting game:', this.games[this.currentGame]);
         } else if (this.gameState === 'playing') {
-            // Return to menu
-            this.gameState = 'menu';
+            this.gameState = 'attract';
+            console.log('Returning to attract mode');
         }
     }
     
@@ -373,11 +357,17 @@ class PotOGoldEngine {
     }
     
     handleLeft() {
-        // Game-specific left input
+        if (this.gameState === 'attract') {
+            this.currentGame = (this.currentGame - 1 + this.games.length) % this.games.length;
+            console.log('Selected game:', this.games[this.currentGame]);
+        }
     }
     
     handleRight() {
-        // Game-specific right input
+        if (this.gameState === 'attract') {
+            this.currentGame = (this.currentGame + 1) % this.games.length;
+            console.log('Selected game:', this.games[this.currentGame]);
+        }
     }
     
     handleTouch(x, y) {
