@@ -56,9 +56,9 @@ class MAMEArcade {
             // Setup event handlers
             this.setupEventHandlers();
             
-            this.updateLoadingProgress(90, 'Loading POT-O-GOLD...');
+            this.updateLoadingProgress(90, 'Loading POT-O-GOLD Casino...');
             
-            // Automatically load POT-O-GOLD ROM
+            // Initialize POT-O-GOLD casino system
             await this.loadPotOGold();
             
             this.updateLoadingProgress(100, 'Ready!');
@@ -67,7 +67,7 @@ class MAMEArcade {
             setTimeout(() => {
                 this.hideLoadingScreen();
                 this.showWelcomeScreen();
-                this.updateGameStatus('Ready to play POT-O-GOLD!');
+                this.updateGameStatus('Ready to play POT-O-GOLD Casino!');
             }, 1000);
             
             this.isInitialized = true;
@@ -195,10 +195,10 @@ class MAMEArcade {
         try {
             const response = await fetch('/roms/potgoldu580.zip');
             if (response.ok) {
-                console.log('Loading POT-O-GOLD ROM...');
+                console.log('Loading POT-O-GOLD Casino...');
                 const romData = await response.arrayBuffer();
-                // Game will auto-start after loading
-                this.updateGameTitle('POT-O-GOLD');
+                // Casino system will auto-start after loading
+                this.updateGameTitle('POT-O-GOLD CASINO');
                 return true;
             }
         } catch (error) {
@@ -210,13 +210,12 @@ class MAMEArcade {
     startPotOGold() {
         if (this.emulator) {
             console.log('Starting POT-O-GOLD...');
-            this.updateGameTitle('POT-O-GOLD');
+            this.updateGameTitle('POT-O-GOLD CASINO');
             this.updateGameStatus('Running');
             this.hideWelcomeScreen();
             
-            // Start the emulator and show test pattern
+            // Start the casino system
             this.emulator.start();
-            this.emulator.showTestPattern();
         }
     }
 
