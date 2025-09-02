@@ -214,8 +214,9 @@ class MAMEArcade {
             this.updateGameStatus('Running');
             this.hideWelcomeScreen();
             
-            // Start the emulator with a demo pattern
-            this.emulator.startGame('POT-O-GOLD');
+            // Start the emulator and show test pattern
+            this.emulator.start();
+            this.emulator.showTestPattern();
         }
     }
 

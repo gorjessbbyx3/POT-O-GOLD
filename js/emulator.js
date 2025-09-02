@@ -102,62 +102,61 @@ class MAMEEmulator {
         // Create a simple fallback renderer for demonstration
         console.log('Creating fallback MAME renderer');
         
+        // Initialize POT-O-GOLD game
+        this.potOGoldGame = new PotOGoldGame(this.canvas);
+        
         this.mameModule = {
-            // Mock MAME functions
+            // Mock MAME functions that integrate with our game
             loadROM: (romData) => {
-                console.log('Mock: Loading ROM with', romData.byteLength, 'bytes');
+                console.log('Mock: Loading POT-O-GOLD ROM with', romData.byteLength, 'bytes');
                 return true;
             },
             
             start: () => {
-                console.log('Mock: Starting game');
+                console.log('Mock: Starting POT-O-GOLD game');
+                this.potOGoldGame.start();
                 return true;
             },
             
             stop: () => {
-                console.log('Mock: Stopping game');
+                console.log('Mock: Stopping POT-O-GOLD game');
+                this.potOGoldGame.stop();
                 return true;
             },
             
             getFrameBuffer: () => {
-                try {
-                    // Return a simple animated test pattern
-                    const buffer = new Uint8Array(this.config.width * this.config.height * 4);
-                    const time = Date.now() * 0.001;
-                    
-                    for (let i = 0; i < buffer.length; i += 4) {
-                        const x = (i / 4) % this.config.width;
-                        const y = Math.floor((i / 4) / this.config.width);
-                        
-                        // Create animated POT-O-GOLD test pattern
-                        const r = Math.sin(x * 0.02 + time) * 127 + 128;
-                        const g = Math.sin(y * 0.02 + time * 1.1) * 127 + 128;
-                        const b = Math.sin((x + y) * 0.01 + time * 0.8) * 127 + 128;
-                        
-                        buffer[i] = r | 0;     // Red
-                        buffer[i + 1] = g | 0; // Green
-                        buffer[i + 2] = b | 0; // Blue
-                        buffer[i + 3] = 255;   // Alpha
-                    }
-                    return buffer;
-                } catch (error) {
-                    console.error('Error creating test pattern:', error);
-                    // Return a simple black buffer as final fallback
-                    return new Uint8Array(this.config.width * this.config.height * 4);
-                }
+                // The game renders directly to canvas, so we don't need frame buffer
+                return new Uint8Array(this.config.width * this.config.height * 4);
             },
             
             handleInput: (key, pressed) => {
                 console.log('Mock: Input', key, pressed ? 'pressed' : 'released');
+                // Forward input to game if needed
+                if (this.potOGoldGame && pressed) {
+                    // Handle keyboard input for movement
+                    if (key === 'up') this.potOGoldGame.input.targetY -= 30;
+                    if (key === 'down') this.potOGoldGame.input.targetY += 30;
+                    if (key === 'left') this.potOGoldGame.input.targetX -= 30;
+                    if (key === 'right') this.potOGoldGame.input.targetX += 30;
+                    if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
+                        this.potOGoldGame.input.moving = true;
+                    }
+                }
+            },
+            
+            handleTouch: (x, y, pressed) => {
+                if (this.potOGoldGame && pressed) {
+                    this.potOGoldGame.handleTouch(x, y);
+                }
             },
             
             saveState: () => {
-                console.log('Mock: Saving state');
+                console.log('Mock: Saving POT-O-GOLD state');
                 return new Uint8Array([1, 2, 3, 4]); // Mock state data
             },
             
             loadState: (stateData) => {
-                console.log('Mock: Loading state with', stateData.byteLength, 'bytes');
+                console.log('Mock: Loading POT-O-GOLD state with', stateData.byteLength, 'bytes');
                 return true;
             }
         };
@@ -165,19 +164,26 @@ class MAMEEmulator {
         console.log('Fallback MAME renderer created successfully');
     }
 
+    showTestPattern() {
+        console.log('Displaying POT-O-GOLD test pattern');
+        this.isRunning = true;
+        this.startRenderLoop();
+    }
+
     setupCanvas() {
-        this.canvas.width = this.config.width;
-        this.canvas.height = this.config.height;
+        // Use larger resolution for POT-O-GOLD
+        this.canvas.width = 800;
+        this.canvas.height = 600;
         
         // Set CSS size for display scaling
         this.canvas.style.width = '100%';
         this.canvas.style.height = 'auto';
         
-        // Enable image smoothing for pixel art
-        this.ctx.imageSmoothingEnabled = false;
-        this.ctx.webkitImageSmoothingEnabled = false;
-        this.ctx.mozImageSmoothingEnabled = false;
-        this.ctx.msImageSmoothingEnabled = false;
+        // Enable image smoothing for modern graphics
+        this.ctx.imageSmoothingEnabled = true;
+        this.ctx.webkitImageSmoothingEnabled = true;
+        this.ctx.mozImageSmoothingEnabled = true;
+        this.ctx.msImageSmoothingEnabled = true;
     }
 
     setupFrameBuffer() {
@@ -236,7 +242,8 @@ class MAMEEmulator {
 
     start() {
         if (!this.currentROM) {
-            throw new Error('No ROM loaded');
+            console.log('No ROM loaded, starting with test pattern');
+            this.currentROM = { name: 'POT-O-GOLD Demo' };
         }
 
         console.log('Starting game:', this.currentROM.name);
@@ -347,20 +354,11 @@ class MAMEEmulator {
     }
 
     handleTouch(touchData) {
-        if (this.isRunning && this.mameModule) {
-            // Convert touch coordinates to game coordinates
-            const gameX = Math.floor(touchData.x || 0);
-            const gameY = Math.floor(touchData.y || 0);
+        if (this.isRunning && this.mameModule && this.mameModule.handleTouch) {
+            console.log('Touch input at coordinates:', touchData.x, touchData.y, touchData.pressed);
             
-            console.log('Touch input at game coordinates:', gameX, gameY, touchData.pressed);
-            
-            // For POT-O-GOLD, touching the screen is the main interaction
-            if (this.mameModule.handleTouch) {
-                this.mameModule.handleTouch(gameX, gameY, touchData.pressed);
-            } else {
-                // Fallback: treat touch as a general action input
-                this.mameModule.handleInput('touch', touchData.pressed);
-            }
+            // Forward touch to the game with proper coordinates
+            this.mameModule.handleTouch(touchData.x, touchData.y, touchData.pressed);
         }
     }
 
