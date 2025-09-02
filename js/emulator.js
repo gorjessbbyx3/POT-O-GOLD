@@ -435,8 +435,8 @@ class MAMEEmulator {
 
     setupCanvas() {
         // Use larger resolution for POT-O-GOLD
-        this.canvas.width = 800;
-        this.canvas.height = 600;
+        this.canvas.width = 1200;
+        this.canvas.height = 900;
         
         // Set CSS size for display scaling
         this.canvas.style.width = '100%';
