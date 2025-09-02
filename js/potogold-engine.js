@@ -51,6 +51,11 @@ class PotOGoldEngine {
         console.log('POT-O-GOLD Engine: Starting game');
         this.isRunning = true;
         this.gameState = 'attract';
+        
+        // Force initial render
+        this.render();
+        
+        // Start the game loop
         this.gameLoop();
         return true;
     }
@@ -84,6 +89,9 @@ class PotOGoldEngine {
     }
     
     render() {
+        // Debug logging
+        console.log('POT-O-GOLD Engine: Rendering frame, gameState:', this.gameState);
+        
         // Clear screen
         this.ctx.fillStyle = '#000';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
@@ -105,6 +113,8 @@ class PotOGoldEngine {
     }
     
     renderAttractMode() {
+        console.log('POT-O-GOLD Engine: Rendering attract mode');
+        
         // POT-O-GOLD Title
         this.ctx.fillStyle = '#FFD700';
         this.ctx.font = 'bold 48px Arial';
